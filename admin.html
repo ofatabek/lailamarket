@@ -1,0 +1,528 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Laila Market — Yönetim Paneli (Admin)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Prompt:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body class="admin-body">
+  <!-- Giriş Ekranı -->
+  <div id="loginScreen" class="admin-login-screen">
+    <div class="admin-login-card">
+      <div style="display:flex; align-items:center; gap:12px; margin-bottom:22px;">
+        <span class="brand-mark">L</span>
+        <div>
+          <h1 style="font-size:1.3rem; color:var(--primary);">Laila Market</h1>
+          <p style="font-size:0.84rem; color:var(--text-secondary);">Türkçe Yönetim Paneli</p>
+        </div>
+      </div>
+
+      <form id="loginForm">
+        <div class="form-group">
+          <label class="form-label" for="adminPassInput">Yönetici Şifresi</label>
+          <input id="adminPassInput" class="form-control" type="password" required placeholder="Şifrenizi girin..." autocomplete="current-password" />
+        </div>
+        <p id="loginError" class="hidden" style="color:var(--danger); font-size:0.86rem; margin-bottom:12px; font-weight:500;">
+          Şifre hatalı, lütfen tekrar deneyin.
+        </p>
+        <button class="btn btn-primary" style="width:100%;" type="submit">Panele Giriş Yap →</button>
+      </form>
+
+      <div style="text-align:center; margin-top:18px;">
+        <a href="index.html" style="font-size:0.85rem; color:var(--text-secondary); text-decoration:underline;">← Mağazaya Dön (Tayca)</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Ana Admin Paneli -->
+  <div id="adminApp" class="admin-layout hidden">
+    <!-- Sol Menü -->
+    <aside class="admin-sidebar">
+      <div class="admin-brand">
+        <span class="brand-mark" style="background:rgba(255,255,255,0.16); box-shadow:none;">L</span>
+        <div>
+          <strong id="sidebarStoreName">Laila Market</strong>
+          <span>Yönetim Paneli (TR)</span>
+        </div>
+      </div>
+
+      <nav class="admin-nav">
+        <button type="button" class="admin-nav-btn active" data-tab="dashboard">
+          <span class="admin-nav-left">📊 Genel Bakış</span>
+        </button>
+        <button type="button" class="admin-nav-btn" data-tab="products">
+          <span class="admin-nav-left">🛍️ Ürünler</span>
+          <span id="navProdCount" class="admin-nav-pill" style="background:rgba(255,255,255,0.2);">0</span>
+        </button>
+        <button type="button" class="admin-nav-btn" data-tab="categories">
+          <span class="admin-nav-left">🏷️ Kategoriler</span>
+        </button>
+        <button type="button" class="admin-nav-btn" data-tab="warehouse">
+          <span class="admin-nav-left">🗺️ Depo Haritası</span>
+        </button>
+        <button type="button" class="admin-nav-btn" data-tab="stock">
+          <span class="admin-nav-left">📦 Stok Takibi</span>
+          <span id="navLowStockCount" class="admin-nav-pill hidden">0</span>
+        </button>
+        <button type="button" class="admin-nav-btn" data-tab="orders">
+          <span class="admin-nav-left">🧾 Siparişler & Satışlar</span>
+          <span id="navNewOrderCount" class="admin-nav-pill hidden">0</span>
+        </button>
+        <button type="button" class="admin-nav-btn" data-tab="settings">
+          <span class="admin-nav-left">⚙️ Mağaza Ayarları</span>
+        </button>
+      </nav>
+
+      <div style="margin-top:auto; padding-top:16px; border-top:1px solid rgba(255,255,255,0.12); display:flex; flex-direction:column; gap:8px;">
+        <a href="index.html" target="_blank" class="admin-nav-btn" style="background:rgba(255,255,255,0.08);">
+          <span class="admin-nav-left">🌐 Mağazayı Görüntüle</span>
+          <span>↗</span>
+        </a>
+        <button id="logoutBtn" type="button" class="admin-nav-btn" style="color:#FCA5A5;">
+          <span class="admin-nav-left">🚪 Çıkış Yap</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Sağ İçerik Alanı -->
+    <main class="admin-main">
+      <div class="admin-topbar">
+        <div>
+          <h1 id="pageTitle">Genel Bakış</h1>
+          <p id="pageSubtitle" style="font-size:0.88rem; color:var(--text-secondary); margin-top:2px;">
+            Mağaza satışları, stok durumu ve bekleyen sipariş özeti
+          </p>
+        </div>
+        <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+          <span id="dbModeBadge" class="mode-indicator badge-amber">
+            <span class="mode-dot" style="background:var(--warning);"></span>
+            <span>Yerel Demo Modu</span>
+          </span>
+          <button id="quickAddProductBtn" type="button" class="btn btn-primary btn-sm">📷 Barkod Okut / Ürün Ekle</button>
+        </div>
+      </div>
+
+      <!-- TAB 1: GENEL BAKIŞ -->
+      <section id="tab-dashboard" class="admin-tab">
+        <div class="stats-grid">
+          <div class="stat-card">
+            <div class="stat-card-label">Toplam Satış (İptaller Hariç)</div>
+            <div id="statTotalRevenue" class="stat-card-value" style="color:var(--primary);">฿0</div>
+            <div id="statCompletedRevenue" class="stat-card-sub">Tamamlanan: ฿0</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-card-label">Sipariş Sayısı</div>
+            <div id="statTotalOrders" class="stat-card-value">0</div>
+            <div id="statNewOrders" class="stat-card-sub" style="color:var(--accent); font-weight:600;">0 yeni sipariş bekliyor</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-card-label">Katalogdaki Ürünler</div>
+            <div id="statProductCount" class="stat-card-value">0</div>
+            <div id="statTotalStock" class="stat-card-sub">Toplam 0 adet stok</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-card-label">Stok Uyarısı (≤ 5 adet)</div>
+            <div id="statLowStock" class="stat-card-value" style="color:var(--danger);">0</div>
+            <div class="stat-card-sub">Kritik veya tükenen ürün</div>
+          </div>
+        </div>
+
+        <div class="panel-card">
+          <div class="panel-card-header">
+            <h2>🧾 Son Gelen Siparişler</h2>
+            <button type="button" class="btn btn-outline btn-sm" data-goto-tab="orders">Tüm Siparişleri Gör →</button>
+          </div>
+          <div id="dashboardRecentOrders"></div>
+        </div>
+
+        <div class="panel-card">
+          <div class="panel-card-header">
+            <h2>⚠️ Düşük Stok / Tükenen Ürünler</h2>
+            <button type="button" class="btn btn-outline btn-sm" data-goto-tab="stock">Stok Yönetimine Git →</button>
+          </div>
+          <div id="dashboardLowStock"></div>
+        </div>
+      </section>
+
+      <!-- TAB 2: ÜRÜNLER -->
+      <section id="tab-products" class="admin-tab hidden">
+        <div class="panel-card">
+          <div class="panel-card-header">
+            <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap; flex:1;">
+              <input id="adminProductSearch" class="form-control" style="max-width:300px; padding:8px 14px;" type="search" placeholder="Ürün veya barkod ara..." />
+              <select id="adminProductCatFilter" class="form-control" style="max-width:220px; padding:8px 14px;"></select>
+            </div>
+            <button id="addProductBtn2" type="button" class="btn btn-primary btn-sm">📷 Barkod Okut / Ürün Ekle</button>
+          </div>
+
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Görsel</th>
+                  <th>Ürün Adı (Tayca / Türkçe)</th>
+                  <th>Kategori</th>
+                  <th>Fiyat</th>
+                  <th>Stok</th>
+                  <th>Durum</th>
+                  <th style="text-align:right;">İşlemler</th>
+                </tr>
+              </thead>
+              <tbody id="productsTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 2B: KATEGORİ YÖNETİMİ -->
+      <section id="tab-categories" class="admin-tab hidden">
+        <div class="panel-card">
+          <div class="panel-card-header">
+            <h2>➕ Yeni Kategori Ekle</h2>
+          </div>
+          <form id="categoryAddForm">
+            <div class="form-row">
+              <div class="form-group">
+                <label class="form-label" for="newCatTr">Türkçe Kategori Adı (Admin) *</label>
+                <input id="newCatTr" class="form-control" type="text" required placeholder="Örn: Elektronik & Aksesuar" />
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="newCatTh">Tayca Kategori Adı (Mağaza) *</label>
+                <input id="newCatTh" class="form-control" type="text" required placeholder="Örn: อิเล็กทรอนิกส์และอุปกรณ์เสริม" />
+              </div>
+            </div>
+            <button class="btn btn-primary btn-sm" type="submit">+ Kategori Ekle</button>
+          </form>
+        </div>
+
+        <div class="panel-card">
+          <div class="panel-card-header">
+            <h2>🏷️ Mevcut Kategoriler</h2>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Türkçe Ad (Admin)</th>
+                  <th>Tayca Ad (Müşteri Mağazası)</th>
+                  <th>Ürün Sayısı</th>
+                  <th style="text-align:right;">İşlem</th>
+                </tr>
+              </thead>
+              <tbody id="categoriesTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 2C: GÖRSEL DEPO HARİTASI -->
+      <section id="tab-warehouse" class="admin-tab hidden">
+        <div class="panel-card">
+          <div class="panel-card-header">
+            <div>
+              <h2>🗺️ Depo Fotoğrafı & Ürün Konumları</h2>
+              <p style="font-size:0.84rem; color:var(--text-secondary); margin-top:2px;">
+                Deponuzun fotoğrafını yükleyin, ürünlerin raftaki yerini haritada tek tıkla bulun.
+              </p>
+            </div>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <label class="btn btn-primary btn-sm" style="cursor:pointer;">
+                📷 Depo Fotoğrafı Yükle / Değiştir
+                <input id="warehousePhotoInput" type="file" accept="image/*" class="hidden" />
+              </label>
+              <button id="clearWarehousePhotoBtn" type="button" class="btn btn-danger btn-sm hidden">🗑️ Fotoğrafı Kaldır</button>
+            </div>
+          </div>
+
+          <div id="warehouseEmptyBox" style="text-align:center; padding:48px 20px; border:2px dashed var(--border-strong); border-radius:16px; background:var(--bg-main);">
+            <div style="font-size:2.8rem; margin-bottom:10px;">📸</div>
+            <h3 style="margin-bottom:6px;">Henüz Depo Fotoğrafı Yüklenmedi</h3>
+            <p style="color:var(--text-secondary); font-size:0.9rem; max-width:460px; margin:0 auto 16px;">
+              Deponuzun veya raflarınızın fotoğrafını yukarıdaki butondan yükleyin. Sonrasında ürün eklerken raftaki yerini doğrudan resim üzerinde işaretleyebilirsiniz.
+            </p>
+          </div>
+
+          <div id="warehouseContentBox" class="warehouse-layout hidden">
+            <div>
+              <div id="warehousePickBanner" class="hidden" style="background:var(--accent-soft); color:var(--accent-hover); border:1px solid var(--accent); padding:10px 14px; border-radius:12px; margin-bottom:12px; font-size:0.88rem; display:flex; align-items:center; justify-content:space-between; gap:10px;">
+                <span id="warehousePickText">📍 Harita üzerinde yeni konumu seçmek için tıklayın...</span>
+                <button id="cancelWarehousePickBtn" type="button" class="btn btn-outline btn-sm">İptal</button>
+              </div>
+              <div id="warehouseMapWrap" class="warehouse-map-wrap">
+                <img id="warehouseMapImg" src="" alt="Depo Haritası" />
+                <div id="warehousePinsLayer"></div>
+              </div>
+              <p class="form-hint" style="margin-top:8px;">
+                💡 Haritadaki bir iğneye tıklayarak ürün bilgisini görebilir veya sağdaki listeden bir ürün seçip yerini parlatabilirsiniz.
+              </p>
+            </div>
+
+            <div>
+              <div class="form-group" style="margin-bottom:12px;">
+                <input id="warehouseProductSearch" class="form-control" style="padding:9px 14px;" type="search" placeholder="🔍 Depoda ürün ara..." />
+              </div>
+              <div id="warehouseSelectedCard" class="hidden" style="background:var(--accent-soft); border:1px solid rgba(214,104,68,0.35); border-radius:14px; padding:14px; margin-bottom:14px;"></div>
+              <div id="warehouseProductList" style="display:flex; flex-direction:column; gap:8px; max-height:460px; overflow-y:auto;"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 3: STOK TAKİBİ -->
+      <section id="tab-stock" class="admin-tab hidden">
+        <div class="panel-card">
+          <div class="panel-card-header">
+            <h2>📦 Hızlı Stok Yönetimi</h2>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <button type="button" class="cat-pill active" data-stock-filter="all">Tümü</button>
+              <button type="button" class="cat-pill" data-stock-filter="low">Düşük Stok (1-5)</button>
+              <button type="button" class="cat-pill" data-stock-filter="out">Tükenenler (0)</button>
+            </div>
+          </div>
+
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Ürün</th>
+                  <th>Mevcut Stok</th>
+                  <th>Hızlı Değiştir</th>
+                  <th>Doğrudan Güncelle</th>
+                </tr>
+              </thead>
+              <tbody id="stockTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 4: SİPARİŞLER & SATIŞ TAKİBİ -->
+      <section id="tab-orders" class="admin-tab hidden">
+        <div class="panel-card" style="padding:16px 20px;">
+          <div style="display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap;">
+            <div id="orderStatusPills" style="display:flex; gap:8px; flex-wrap:wrap;"></div>
+            <input id="adminOrderSearch" class="form-control" style="max-width:280px; padding:8px 14px;" type="search" placeholder="Sipariş no, müşteri adı, telefon..." />
+          </div>
+        </div>
+        <div id="ordersListContainer"></div>
+      </section>
+
+      <!-- TAB 5: MAĞAZA AYARLARI -->
+      <section id="tab-settings" class="admin-tab hidden">
+        <div class="panel-card">
+          <div class="panel-card-header">
+            <h2>⚙️ Genel Mağaza Bilgileri</h2>
+          </div>
+          <form id="settingsForm">
+            <div class="form-row">
+              <div class="form-group">
+                <label class="form-label" for="setStoreName">Mağaza Adı</label>
+                <input id="setStoreName" class="form-control" type="text" required />
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="setAdminPassword">Admin Panel Şifresi</label>
+                <input id="setAdminPassword" class="form-control" type="text" required />
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="setTaglineTh">Mağaza Sloganı (Tayca - Ana Sayfa)</label>
+              <input id="setTaglineTh" class="form-control" type="text" />
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="setAnnouncementTh">Üst Duyuru Bandı (Tayca - Boş bırakırsanız gizlenir)</label>
+              <input id="setAnnouncementTh" class="form-control" type="text" />
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label class="form-label" for="setContactLine">İletişim LINE ID</label>
+                <input id="setContactLine" class="form-control" type="text" placeholder="@lailamarket" />
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="setContactPhone">İletişim Telefonu</label>
+                <input id="setContactPhone" class="form-control" type="text" placeholder="08X-XXX-XXXX" />
+              </div>
+            </div>
+
+            <button class="btn btn-primary" type="submit">✓ Ayarları Kaydet</button>
+          </form>
+        </div>
+
+        <div class="panel-card">
+          <div class="panel-card-header">
+            <h2>☁️ Veritabanı Durumu & Yedekleme</h2>
+          </div>
+          <p id="settingsDbInfo" style="font-size:0.92rem; color:var(--text-secondary); margin-bottom:16px;"></p>
+          <div style="display:flex; gap:10px; flex-wrap:wrap;">
+            <button id="exportDataBtn" type="button" class="btn btn-outline btn-sm">⬇️ Tüm Verileri Yedekle (JSON)</button>
+            <label class="btn btn-outline btn-sm" style="cursor:pointer;">
+              ⬆️ Yedek Dosyası Yükle
+              <input id="importDataInput" type="file" accept="application/json" class="hidden" />
+            </label>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Overlay -->
+  <div id="adminOverlay" class="overlay"></div>
+
+  <!-- Ürün Ekle / Düzenle Modalı (Barkod Okutma Akışlı) -->
+  <div id="productFormModal" class="modal" aria-hidden="true">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="productModalTitle">Barkod Okut / Ürün Ekle</h3>
+        <button class="btn btn-icon btn-outline" type="button" id="closeProductModalBtn">✕</button>
+      </div>
+
+      <!-- ADIM 1: BARKOD OKUTMA / SORGULAMA -->
+      <div id="barcodeStepView" class="modal-body">
+        <div class="barcode-scan-box">
+          <div class="barcode-icon-circle">🏷️</div>
+          <h3 style="font-size:1.15rem; margin-bottom:6px;">Önce Ürün Barkodunu Okutun</h3>
+          <p style="font-size:0.88rem; color:var(--text-secondary); margin-bottom:18px;">
+            Barkod okuyucuyu ürüne tutun veya kameradan okutun. Barkod kayıtlıysa ürün <strong>güncelleme</strong> için açılır, değilse <strong>yeni ürün</strong> olarak devam edersiniz.
+          </p>
+
+          <form id="barcodeLookupForm">
+            <div class="form-group">
+              <input
+                id="barcodeScanInput"
+                class="form-control barcode-input-lg"
+                type="text"
+                placeholder="Barkodu okutun veya yazıp Enter'a basın..."
+                autocomplete="off"
+              />
+            </div>
+
+            <div id="barcodeCameraReader" class="hidden"></div>
+
+            <div style="display:flex; gap:10px; justify-content:center; flex-wrap:wrap; margin-top:14px;">
+              <button type="submit" class="btn btn-primary">🔍 Barkodu Sorgula</button>
+              <button id="toggleCameraScanBtn" type="button" class="btn btn-outline">📷 Kamera ile Okut</button>
+            </div>
+          </form>
+
+          <div style="margin-top:20px; padding-top:16px; border-top:1px solid var(--border);">
+            <button id="skipBarcodeBtn" type="button" class="btn btn-outline btn-sm" style="color:var(--text-secondary);">
+              Barkodsuz Yeni Ürün Ekle →
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ADIM 2: ÜRÜN FORMU (YENİ VEYA GÜNCELLEME) -->
+      <form id="productForm" class="hidden">
+        <input type="hidden" id="prodId" />
+        <div class="modal-body">
+          <div id="barcodeStatusBanner" class="barcode-status-banner hidden">
+            <span id="barcodeStatusText"></span>
+            <button id="rescanBarcodeBtn" type="button" class="btn btn-outline btn-sm" style="padding:4px 10px; font-size:0.78rem; background:#fff;">↺ Başka Barkod Okut</button>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="prodBarcode">Ürün Barkodu</label>
+            <input id="prodBarcode" class="form-control" type="text" placeholder="Örn: 8850001000011 (İsteğe bağlı)" />
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="prodNameTh">Ürün Adı — Tayca (Müşterilerin Göreceği Ad) *</label>
+            <input id="prodNameTh" class="form-control" type="text" required placeholder="Örn: เซรั่มบำรุงผิว 30ml" />
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="prodNameTr">Türkçe Ürün Adı / Notu (Sadece Admin Panelinde Görünür)</label>
+            <input id="prodNameTr" class="form-control" type="text" placeholder="Örn: C Vitamini Yüz Serumu 30ml" />
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label" for="prodCategory">Kategori *</label>
+              <select id="prodCategory" class="form-control" required></select>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="prodPrice">Fiyat (฿ THB) *</label>
+              <input id="prodPrice" class="form-control" type="number" min="0" step="1" required placeholder="290" />
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label" for="prodStock">Stok Adedi *</label>
+              <input id="prodStock" class="form-control" type="number" min="0" step="1" required placeholder="10" />
+            </div>
+            <div class="form-group" style="display:flex; flex-direction:column; justify-content:center; gap:8px; padding-top:14px;">
+              <label style="display:flex; align-items:center; gap:8px; cursor:pointer; font-size:0.9rem;">
+                <input id="prodActive" type="checkbox" checked /> Mağazada Yayında (Aktif)
+              </label>
+              <label style="display:flex; align-items:center; gap:8px; cursor:pointer; font-size:0.9rem;">
+                <input id="prodFeatured" type="checkbox" /> Öne Çıkan Ürün (★ แนะนำ)
+              </label>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="prodDescTh">Ürün Açıklaması (Tayca)</label>
+            <textarea id="prodDescTh" class="form-control" placeholder="Müşterilerin göreceği ürün detaylarını yazın..."></textarea>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Ürün Fotoğrafı</label>
+            <div style="display:flex; gap:12px; align-items:center; margin-bottom:10px;">
+              <img id="prodImgPreview" src="" alt="Önizleme" style="width:72px; height:72px; border-radius:12px; object-fit:cover; background:var(--bg-subtle); border:1px solid var(--border);" />
+              <div style="flex:1;">
+                <label class="btn btn-outline btn-sm" style="cursor:pointer; margin-bottom:6px;">
+                  📷 Bilgisayardan / Telefondan Fotoğraf Seç
+                  <input id="prodImgFile" type="file" accept="image/*" class="hidden" />
+                </label>
+                <p class="form-hint">Veya aşağıya doğrudan fotoğraf linki (URL) yapıştırın:</p>
+              </div>
+            </div>
+            <input id="prodImgUrl" class="form-control" type="text" placeholder="https://..." />
+          </div>
+
+          <div class="form-group" style="margin-bottom:4px;">
+            <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:6px;">
+              <label class="form-label" style="margin-bottom:0;">📍 Depo Konumu (Resim Üzerinde İşaretle — İsteğe Bağlı)</label>
+              <button id="clearProdPinBtn" type="button" class="btn btn-outline btn-sm hidden" style="padding:3px 10px; font-size:0.76rem;">Konumu Temizle</button>
+            </div>
+            <div id="prodPinNoWarehouse" style="padding:12px 14px; border-radius:12px; background:var(--bg-subtle); font-size:0.84rem; color:var(--text-secondary);">
+              Henüz depo fotoğrafı yüklenmedi. Sol menüdeki <strong>🗺️ Depo Haritası</strong> sekmesinden deponuzun fotoğrafını yüklediğinizde burada tıklayarak yer işaretleyebilirsiniz.
+            </div>
+            <div id="prodPinPickerWrap" class="warehouse-map-wrap clickable hidden">
+              <img id="prodPinPickerImg" src="" alt="Depo Konum Seçici" />
+              <div id="prodPinMarker" class="warehouse-pin highlighted hidden">
+                <div class="warehouse-pin-dot"><span>📍</span></div>
+              </div>
+            </div>
+            <p id="prodPinHint" class="form-hint hidden">Ürünü koyduğunuz rafın üzerine tıklayarak iğne bırakın.</p>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button class="btn btn-outline" type="button" id="cancelProductModalBtn">İptal</button>
+          <button id="saveProductBtn" class="btn btn-primary" type="submit">✓ Ürünü Kaydet</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="adminToastContainer" class="toast-container"></div>
+
+  <!-- Kamera ile Barkod Okuma Kütüphanesi (Opsiyonel - USB okuyucu bunu gerektirmez) -->
+  <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+  <!-- Firebase Compat SDK -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+  <script src="firebase-config.js"></script>
+  <script src="store.js"></script>
+  <script src="admin.js"></script>
+</body>
+</html>

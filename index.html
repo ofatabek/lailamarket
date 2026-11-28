@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Laila Market — ร้านค้าออนไลน์</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700&family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Duyuru Bandı -->
+  <div id="announcementBar" class="announcement-bar">
+    ✨ ยินดีต้อนรับสู่ Laila Market — สั่งซื้อง่ายๆ แล้วรอทีมงานติดต่อกลับได้เลยค่ะ
+  </div>
+
+  <!-- Üst Menü -->
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="index.html" class="brand-logo">
+        <span class="brand-mark">L</span>
+        <span id="storeNameHeader">Laila Market</span>
+      </a>
+
+      <div class="search-box">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="11" cy="11" r="8"></circle>
+          <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+        </svg>
+        <input id="searchInput" type="search" placeholder="ค้นหาสินค้าที่ต้องการ..." autocomplete="off" />
+      </div>
+
+      <div class="header-actions">
+        <button id="openCartBtn" class="cart-btn" type="button" aria-label="เปิดตะกร้าสินค้า">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="9" cy="21" r="1"></circle>
+            <circle cx="20" cy="21" r="1"></circle>
+            <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path>
+          </svg>
+          <span>ตะกร้า</span>
+          <span id="cartCountBadge" class="cart-count">0</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Hero Alanı -->
+  <section class="hero">
+    <div class="container">
+      <div class="hero-card">
+        <div class="hero-content">
+          <span class="hero-pill">🛍️ สินค้าพร้อมส่ง คัดสรรพิเศษ</span>
+          <h1 id="heroTitle" class="hero-title">ช้อปง่ายๆ ที่ Laila Market</h1>
+          <p id="heroSubtitle" class="hero-subtitle">
+            คัดสรรสินค้าคุณภาพดี ส่งตรงถึงมือเพื่อนๆ ทุกคน เลือกสินค้าใส่ตะกร้าและกดสั่งซื้อได้เลยค่ะ
+          </p>
+          <a href="#productsSection" class="btn btn-accent">เลือกดูสินค้าทั้งหมด ↓</a>
+        </div>
+        <div class="hero-stats">
+          <div class="hero-stat-box">
+            <strong id="heroProductCount">0</strong>
+            <span>สินค้าพร้อมส่ง</span>
+          </div>
+          <div class="hero-stat-box">
+            <strong>100%</strong>
+            <span>ดูแลโดยทีมงาน</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Kategori & Sıralama -->
+  <main id="productsSection" class="container">
+    <div class="category-bar">
+      <div id="categoryPills" class="category-pills"></div>
+      <select id="sortSelect" class="sort-select" aria-label="เรียงลำดับสินค้า">
+        <option value="newest">เรียงตาม: ใหม่ล่าสุด</option>
+        <option value="price-asc">ราคา: ต่ำไปสูง</option>
+        <option value="price-desc">ราคา: สูงไปต่ำ</option>
+      </select>
+    </div>
+
+    <!-- Ürün Listesi -->
+    <div id="productGrid" class="product-grid"></div>
+    <div id="emptyState" class="empty-state hidden">
+      <div class="empty-state-icon">🔍</div>
+      <h3>ไม่พบสินค้าที่คุณค้นหา</h3>
+      <p style="margin-top: 6px;">ลองเปลี่ยนคำค้นหา หรือเลือกหมวดหมู่อื่นดูนะคะ</p>
+    </div>
+  </main>
+
+  <!-- Footer -->
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div>
+        <strong id="footerStoreName" style="color: var(--primary);">Laila Market</strong>
+        <span style="margin-left: 10px;">
+          LINE: <strong id="footerLine">@lailamarket</strong> · โทร: <span id="footerPhone">08X-XXX-XXXX</span>
+        </span>
+      </div>
+      <a href="admin.html" class="footer-admin-link">🔐 Admin Panel</a>
+    </div>
+  </footer>
+
+  <!-- Overlay -->
+  <div id="overlay" class="overlay"></div>
+
+  <!-- Sepet Çekmecesi (Cart Drawer) -->
+  <aside id="cartDrawer" class="drawer" aria-hidden="true">
+    <div class="drawer-header">
+      <h3>🛒 ตะกร้าสินค้า</h3>
+      <button id="closeCartBtn" class="btn btn-icon btn-outline" type="button" aria-label="ปิด">✕</button>
+    </div>
+    <div id="cartItemsContainer" class="drawer-body"></div>
+    <div class="drawer-footer">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px;">
+        <span style="color: var(--text-secondary);">ยอดรวมทั้งหมด</span>
+        <strong id="cartTotalText" style="font-size: 1.35rem; color: var(--primary);">฿0</strong>
+      </div>
+      <button id="proceedCheckoutBtn" class="btn btn-primary" style="width: 100%;" type="button" disabled>
+        ดำเนินการสั่งซื้อ →
+      </button>
+    </div>
+  </aside>
+
+  <!-- Ürün Detay Modalı -->
+  <div id="productModal" class="modal" aria-hidden="true">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="pmTitle" style="font-size: 1.1rem;">รายละเอียดสินค้า</h3>
+        <button class="btn btn-icon btn-outline" type="button" data-close-modal="productModal">✕</button>
+      </div>
+      <div class="modal-body" id="pmBody"></div>
+    </div>
+  </div>
+
+  <!-- Sipariş Formu Modalı (Checkout) -->
+  <div id="checkoutModal" class="modal" aria-hidden="true">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3>📦 ข้อมูลการจัดส่งและสั่งซื้อ</h3>
+        <button class="btn btn-icon btn-outline" type="button" data-close-modal="checkoutModal">✕</button>
+      </div>
+      <form id="checkoutForm">
+        <div class="modal-body">
+          <div id="checkoutSummaryBox" style="background: var(--bg-subtle); border-radius: 14px; padding: 14px 16px; margin-bottom: 18px; font-size: 0.9rem;"></div>
+
+          <div class="form-group">
+            <label class="form-label" for="custName">ชื่อ - นามสกุล *</label>
+            <input id="custName" class="form-control" type="text" required placeholder="เช่น นภัสสร ใจดี" />
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="custPhone">เบอร์โทรศัพท์ *</label>
+            <input id="custPhone" class="form-control" type="tel" required placeholder="08X-XXX-XXXX" />
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="custAddress">ที่อยู่จัดส่ง *</label>
+            <textarea id="custAddress" class="form-control" required placeholder="บ้านเลขที่ ถนน แขวง/ตำบล เขต/อำเภอ จังหวัด รหัสไปรษณีย์"></textarea>
+          </div>
+
+          <div class="form-group" style="margin-bottom: 8px;">
+            <label class="form-label" for="custNote">หมายเหตุเพิ่มเติม (ถ้ามี)</label>
+            <input id="custNote" class="form-control" type="text" placeholder="เช่น ฝากไว้ที่นิติฯ หรือแจ้งสีที่ต้องการ" />
+          </div>
+
+          <p class="form-hint" style="margin-top: 10px; color: var(--primary);">
+            💡 ไม่ต้องชำระเงินผ่านเว็บ — หลังกดยืนยันคำสั่งซื้อ ทีมงานจะติดต่อกลับเพื่อยืนยันยอดและจัดส่งค่ะ
+          </p>
+        </div>
+        <div class="modal-footer">
+          <button class="btn btn-outline" type="button" data-close-modal="checkoutModal">ยกเลิก</button>
+          <button id="submitOrderBtn" class="btn btn-accent" type="submit">✓ ยืนยันคำสั่งซื้อ</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Sipariş Başarılı Modalı -->
+  <div id="successModal" class="modal" aria-hidden="true">
+    <div class="modal-card" style="text-align: center;">
+      <div class="modal-body" style="padding: 36px 28px;">
+        <div style="width: 68px; height: 68px; border-radius: 50%; background: var(--success-bg); color: var(--success); display: grid; place-items: center; font-size: 2rem; margin: 0 auto 16px;">
+          ✓
+        </div>
+        <h2 style="font-size: 1.4rem; margin-bottom: 8px;">สั่งซื้อสำเร็จแล้ว! ขอบคุณค่ะ</h2>
+        <p style="color: var(--text-secondary); font-size: 0.94rem; margin-bottom: 18px;">
+          ได้รับคำสั่งซื้อของคุณเรียบร้อยแล้ว ทีมงานจะติดต่อกลับโดยเร็วที่สุดค่ะ
+        </p>
+        <div id="successOrderDetails" style="background: var(--bg-subtle); border-radius: 14px; padding: 16px; text-align: left; font-size: 0.9rem; margin-bottom: 22px;"></div>
+        <button class="btn btn-primary" style="width: 100%;" type="button" data-close-modal="successModal">
+          กลับไปเลือกดูสินค้าต่อ
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Bildirimleri -->
+  <div id="toastContainer" class="toast-container"></div>
+
+  <!-- Firebase Compat SDK (Sadece firebase-config.js doldurulunca devreye girer) -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+  <script src="firebase-config.js"></script>
+  <script src="store.js"></script>
+  <script src="shop.js"></script>
+</body>
+</html>
